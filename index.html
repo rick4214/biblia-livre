@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bíblia &amp; Teologia Livre</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#1b2340;--soft:#5a6380;--line:#dce0ea;--accent:#2f4a9e;--on:#fff;--ribbon:#b3263e;--serif:Georgia,"Noto Serif",serif;color-scheme:light}
+[data-theme=dark]{--bg:#12182b;--card:#1a2239;--ink:#e9ebf4;--soft:#a3abc6;--line:#2d3756;--accent:#9db2ff;--on:#12182b;--ribbon:#ee6b7f;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
+main,header{max-width:640px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font:700 1.25rem var(--serif)}
+h2{font:700 1.6rem/1.25 var(--serif);margin-bottom:12px}
+h3{font:700 1.15rem/1.3 var(--serif)}
+button,input,select,textarea,.yt{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 14px;min-height:44px}
+button,select,.yt{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select,textarea{width:100%;font-size:16px}
+label{display:block;font-weight:600;margin-bottom:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px 0;padding:3px}
+.chips button{border-radius:99px;white-space:nowrap}
+.chips [aria-pressed=true],.done-btn.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card.done::after{content:"";position:absolute;top:-1px;right:18px;width:20px;height:36px;background:var(--ribbon);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.card h3{padding-right:36px}
+.meta,.soft{color:var(--soft);font-size:.875rem}
+.card p{margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.yt{text-decoration:none;display:inline-flex;align-items:center}
+#web{border:2px solid var(--accent)}
+#web .yt{width:100%;justify-content:center;text-align:center;overflow-wrap:anywhere;background:var(--accent);color:var(--on);font-weight:700}
+.verse{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+textarea{min-height:80px;resize:vertical;background:var(--bg)}
+#text{font-family:var(--serif);line-height:1.8;margin-top:16px}
+#text p{margin-bottom:.6em}
+sup{color:var(--ribbon);font:700 .65em system-ui;margin-right:4px}
+progress{width:100%;height:16px;accent-color:var(--accent);margin:8px 0 24px}
+.note{white-space:pre-wrap;overflow-wrap:anywhere}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;border-top:3px solid transparent;min-height:60px;background:none;color:var(--soft)}
+nav [aria-current=page]{border-top-color:var(--ribbon);color:var(--ink);font-weight:700}
+.pick{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:12px}
+#status:not(:empty){margin-top:16px}
+#credit a{color:var(--accent)}
+[hidden]{display:none!important}
+body{font-size:17px;line-height:1.6;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+:root{--soft:#47506e;--line:#c6ccdc}
+[data-theme=dark]{--soft:#c0c7de;--line:#414c72}
+main,header{padding:18px}
+button,input,select,textarea,.yt{min-height:52px;border-radius:12px;font-size:1rem;touch-action:manipulation}
+.card{padding:20px 18px;margin-bottom:18px}
+.meta,.soft{font-size:.95rem}
+.row{gap:12px;margin:16px 0}
+.chips{gap:10px;margin:16px 0}
+.verse{min-height:48px;border-radius:0}
+nav button{min-height:68px;font-size:.95rem}
+.format{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.format button{padding:10px 6px}
+.format [aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.panel{margin-bottom:16px}
+.panel .row button,.panel .row .yt{flex:1 1 100%;justify-content:center}
+#pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+.panel p{margin:0 0 14px;color:var(--ink)}
+.panel .yt.primary{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bíblia &amp; Teologia Livre</h1>
+  <button id="theme"></button>
+</header>
+<main>
+  <p id="warn" class="card" hidden>Não foi possível salvar neste navegador. O que você fizer agora pode se perder ao fechar.</p>
+
+  <section id="estudar">
+    <label for="search">O que você quer aprender hoje?</label>
+    <input id="search" type="search" placeholder="Ex.: escatologia, parábolas, graça">
+    <div class="chips" id="levels"></div>
+    <div id="web" class="card" hidden><a id="websearch" class="yt" target="_blank" rel="noopener"></a></div>
+    <div id="lessons"></div>
+  </section>
+
+  <section id="biblia" hidden>
+    <div class="pick">
+      <div><label for="book">Livro</label><select id="book"></select></div>
+      <div><label for="chapter">Capítulo</label><select id="chapter"></select></div>
+    </div>
+    <label for="passage">Trechos disponíveis sem internet</label>
+    <select id="passage"></select>
+    <div class="row">
+      <button id="minus" aria-label="Diminuir fonte">A-</button>
+      <button id="plus" aria-label="Aumentar fonte">A+</button>
+    </div>
+    <div id="status" role="status"></div>
+    <article id="text"></article>
+    <div id="pager">
+      <button id="prev">← Capítulo anterior</button>
+      <button id="next">Próximo capítulo →</button>
+    </div>
+    <p class="soft" id="credit"></p>
+  </section>
+
+  <section id="progresso" hidden>
+    <h2>Meu progresso</h2>
+    <p id="count"></p>
+    <progress id="bar" value="0" max="8" aria-label="Aulas concluídas"></progress>
+    <h2>Minhas anotações</h2>
+    <div id="notes"></div>
+  </section>
+</main>
+<nav>
+  <button data-tab="estudar" aria-current="page">📖<br>Estudar</button>
+  <button data-tab="biblia">✝️<br>Bíblia</button>
+  <button data-tab="progresso">📈<br>Meu Progresso</button>
+</nav>
+
+<script>
+const LESSONS = [
+ {id:1,title:"Como ler e interpretar a Bíblia",theme:"Hermenêutica",level:"Iniciante",verse:"2 Timóteo 2:15",summary:"Contexto, gênero literário e intenção do autor.\nPassos simples para não tirar versículos do lugar.",q:"hermenêutica bíblica para iniciantes aula"},
+ {id:2,title:"O que é a graça?",theme:"Graça e salvação",level:"Iniciante",verse:"Efésios 2:8-9",summary:"O favor de Deus que não se compra nem se merece.\nComo graça, fé e obras se relacionam.",q:"doutrina da graça aula de teologia"},
+ {id:3,title:"As parábolas de Jesus",theme:"Parábolas",level:"Iniciante",verse:"Mateus 13:34-35",summary:"Histórias do cotidiano que revelam o Reino de Deus.\nComo encontrar o ponto central de cada uma.",q:"parábolas de Jesus estudo aula"},
+ {id:4,title:"Panorama da história de Israel",theme:"História de Israel",level:"Intermediário",verse:"Gênesis 12:1-3",summary:"De Abraão ao retorno do exílio na Babilônia.\nPatriarcas, êxodo, reis e profetas em sequência.",q:"história de Israel Antigo Testamento panorama aula"},
+ {id:5,title:"Quem é Jesus? Cristologia",theme:"Cristologia",level:"Intermediário",verse:"João 1:14",summary:"A divindade e a humanidade de Cristo.\nPor que os primeiros concílios debateram o tema.",q:"cristologia aula de teologia"},
+ {id:6,title:"O Espírito Santo",theme:"Pneumatologia",level:"Intermediário",verse:"João 14:26",summary:"A pessoa e a obra do Espírito na Escritura.\nConsolador, santificador e doador de dons.",q:"pneumatologia Espírito Santo aula"},
+ {id:7,title:"Escatologia: as últimas coisas",theme:"Escatologia",level:"Aprofundamento",verse:"Apocalipse 21:1-4",summary:"Volta de Cristo, ressurreição e nova criação.\nAs principais visões sobre o milênio.",q:"escatologia visões do milênio aula"},
+ {id:8,title:"A justificação em Romanos",theme:"Teologia paulina",level:"Aprofundamento",verse:"Romanos 5:1",summary:"Como o pecador é declarado justo diante de Deus.\nO argumento de Paulo e os debates sobre ele.",q:"justificação pela fé Romanos exegese aula"}
+];
+
+// Cada passagem: [nome, número do primeiro versículo, versículos]
+const PASSAGES = [
+["João 1:1-14",1,[
+"No princípio era o Verbo, e o Verbo estava com Deus, e o Verbo era Deus.",
+"Ele estava no princípio com Deus.",
+"Todas as coisas foram feitas por ele, e sem ele nada do que foi feito se fez.",
+"Nele estava a vida, e a vida era a luz dos homens.",
+"E a luz resplandece nas trevas, e as trevas não a compreenderam.",
+"Houve um homem enviado de Deus, cujo nome era João.",
+"Este veio para testemunho, para que testificasse da luz, para que todos cressem por ele.",
+"Não era ele a luz, mas veio para que testificasse da luz.",
+"Ali estava a luz verdadeira, que alumia a todo o homem que vem ao mundo.",
+"Estava no mundo, e o mundo foi feito por ele, e o mundo não o conheceu.",
+"Veio para o que era seu, e os seus não o receberam.",
+"Mas, a todos quantos o receberam, deu-lhes o poder de serem feitos filhos de Deus, aos que creem no seu nome;",
+"os quais não nasceram do sangue, nem da vontade da carne, nem da vontade do homem, mas de Deus.",
+"E o Verbo se fez carne, e habitou entre nós, e vimos a sua glória, como a glória do unigênito do Pai, cheio de graça e de verdade."]],
+["Salmo 23",1,[
+"O Senhor é o meu pastor, nada me faltará.",
+"Deitar-me faz em verdes pastos, guia-me mansamente a águas tranquilas.",
+"Refrigera a minha alma; guia-me pelas veredas da justiça, por amor do seu nome.",
+"Ainda que eu andasse pelo vale da sombra da morte, não temeria mal algum, porque tu estás comigo; a tua vara e o teu cajado me consolam.",
+"Preparas uma mesa perante mim na presença dos meus inimigos, unges a minha cabeça com óleo, o meu cálice transborda.",
+"Certamente que a bondade e a misericórdia me seguirão todos os dias da minha vida; e habitarei na casa do Senhor por longos dias."]],
+["Romanos 8:28-39",28,[
+"E sabemos que todas as coisas contribuem juntamente para o bem daqueles que amam a Deus, daqueles que são chamados segundo o seu propósito.",
+"Porque os que dantes conheceu também os predestinou para serem conformes à imagem de seu Filho, a fim de que ele seja o primogênito entre muitos irmãos.",
+"E aos que predestinou a estes também chamou; e aos que chamou a estes também justificou; e aos que justificou a estes também glorificou.",
+"Que diremos, pois, a estas coisas? Se Deus é por nós, quem será contra nós?",
+"Aquele que nem mesmo a seu próprio Filho poupou, antes o entregou por todos nós, como nos não dará também com ele todas as coisas?",
+"Quem intentará acusação contra os escolhidos de Deus? É Deus quem os justifica.",
+"Quem é que condena? Pois é Cristo quem morreu, ou antes quem ressuscitou dentre os mortos, o qual está à direita de Deus, e também intercede por nós.",
+"Quem nos separará do amor de Cristo? A tribulação, ou a angústia, ou a perseguição, ou a fome, ou a nudez, ou o perigo, ou a espada?",
+"Como está escrito: Por amor de ti somos entregues à morte todo o dia; somos reputados como ovelhas para o matadouro.",
+"Mas em todas estas coisas somos mais do que vencedores, por aquele que nos amou.",
+"Porque estou certo de que nem a morte, nem a vida, nem os anjos, nem os principados, nem as potestades, nem o presente, nem o porvir,",
+"nem a altura, nem a profundidade, nem alguma outra criatura nos poderá separar do amor de Deus, que está em Cristo Jesus nosso Senhor."]]
+];
+
+const KEY = "btl-v1";
+const $ = id => document.getElementById(id);
+let state = {done:{},notes:{},font:18,passage:0,book:42,chapter:1,mode:"local",theme:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"};
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); }
+catch(e) { $("warn").hidden = false; }
+const isMap = v => !!v && typeof v === "object" && !Array.isArray(v);
+const intIn = (v,min,max,fallback) => Number.isInteger(+v) && +v >= min && +v <= max ? +v : fallback;
+["done","notes","format"].forEach(k => { if(!isMap(state[k])) state[k] = {}; });
+state.font = intIn(state.font,14,30,18);
+state.passage = intIn(state.passage,0,PASSAGES.length-1,0);
+state.book = intIn(state.book,0,65,42);
+state.chapter = intIn(state.chapter,1,150,1);
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e) { $("warn").hidden = false; }
+}
+function el(tag, text, cls){
+  const e = document.createElement(tag);
+  if(text) e.textContent = text;
+  if(cls) e.className = cls;
+  return e;
+}
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+
+// Os 66 livros: nome, código USFM, número de capítulos
+const BOOKS = `Gênesis,GEN,50;Êxodo,EXO,40;Levítico,LEV,27;Números,NUM,36;Deuteronômio,DEU,34;Josué,JOS,24;Juízes,JDG,21;Rute,RUT,4;1 Samuel,1SA,31;2 Samuel,2SA,24;1 Reis,1KI,22;2 Reis,2KI,25;1 Crônicas,1CH,29;2 Crônicas,2CH,36;Esdras,EZR,10;Neemias,NEH,13;Ester,EST,10;Jó,JOB,42;Salmos,PSA,150;Provérbios,PRO,31;Eclesiastes,ECC,12;Cânticos,SNG,8;Isaías,ISA,66;Jeremias,JER,52;Lamentações,LAM,5;Ezequiel,EZK,48;Daniel,DAN,12;Oseias,HOS,14;Joel,JOL,3;Amós,AMO,9;Obadias,OBA,1;Jonas,JON,4;Miqueias,MIC,7;Naum,NAM,3;Habacuque,HAB,3;Sofonias,ZEP,3;Ageu,HAG,2;Zacarias,ZEC,14;Malaquias,MAL,4;Mateus,MAT,28;Marcos,MRK,16;Lucas,LUK,24;João,JHN,21;Atos,ACT,28;Romanos,ROM,16;1 Coríntios,1CO,16;2 Coríntios,2CO,13;Gálatas,GAL,6;Efésios,EPH,6;Filipenses,PHP,4;Colossenses,COL,4;1 Tessalonicenses,1TH,5;2 Tessalonicenses,2TH,3;1 Timóteo,1TI,6;2 Timóteo,2TI,4;Tito,TIT,3;Filemom,PHM,1;Hebreus,HEB,13;Tiago,JAS,5;1 Pedro,1PE,5;2 Pedro,2PE,3;1 João,1JN,5;2 João,2JN,1;3 João,3JN,1;Judas,JUD,1;Apocalipse,REV,22`
+  .split(";").map(b => b.split(","));
+const bookIndex = name => BOOKS.findIndex(b => b[0] === (name === "Salmo" ? "Salmos" : name));
+
+// Versículo-base: abre o capítulo no leitor; se não reconhecer o livro, vai à BibleGateway
+function verseLink(ref){
+  const m = ref.match(/^(.+) (\d+)(?::[\d-]+)?$/);
+  const book = m ? bookIndex(m[1]) : -1;
+  let e;
+  if(book < 0){
+    e = el("a",ref,"verse");
+    e.href = "https://www.biblegateway.com/passage/?version=ARC&search=" + encodeURIComponent(ref);
+    e.target = "_blank"; e.rel = "noopener";
+    e.setAttribute("aria-label", ref + ", abrir na BibleGateway em nova aba");
+  } else {
+    e = el("button",ref,"verse");
+    e.setAttribute("aria-label", ref + ", ler o capítulo na aba Bíblia");
+    e.onclick = () => {
+      document.querySelector("nav [data-tab=biblia]").click();
+      openChapter(book, +m[2]);
+      $("book").focus();
+    };
+  }
+  const line = el("p","Versículo-base: ","meta");
+  line.append(e);
+  return line;
+}
+
+// Aula escrita de cada tema
+const CONTENT = {
+1:"Hermenêutica é a arte de interpretar. Antes de perguntar o que um texto diz para mim, pergunte o que o autor quis dizer aos primeiros leitores.\n\nLeia o capítulo inteiro, descubra quem escreve, para quem e por quê. Reconheça o gênero: poesia usa imagens, narrativa conta fatos, cartas argumentam.\n\nDeixe textos claros iluminarem os difíceis. Só então aplique à sua vida.",
+2:"Graça é o favor de Deus dado a quem não o merece. Efésios 2:8-9 ensina que a salvação é dom, recebido pela fé, e não prêmio por obras.\n\nIsso não torna as obras inúteis: o versículo 10 diz que fomos criados para praticá-las. Elas são fruto da graça, não seu preço.\n\nPara refletir: onde você ainda tenta merecer o que Deus oferece?",
+3:"Parábolas são histórias curtas, tiradas do cotidiano, com que Jesus ensinava sobre o Reino de Deus. Revelam a quem quer ouvir e desafiam quem resiste.\n\nProcure o contexto: a quem Jesus falava e qual pergunta respondia. Busque a ideia central, sem transformar cada detalhe em símbolo.\n\nComece por Lucas 15: a ovelha, a moeda e o filho perdidos.",
+4:"A história começa com a promessa a Abraão: terra, descendência e bênção para todas as famílias (Gênesis 12).\n\nSeguem-se os patriarcas, a escravidão no Egito, o êxodo e a aliança no Sinai, a conquista, os juízes e a monarquia com Saul, Davi e Salomão.\n\nO reino se divide. Israel cai diante da Assíria (722 a.C.) e Judá diante da Babilônia (586 a.C.). Depois do exílio, parte do povo volta e reconstrói o templo.",
+5:"Cristologia estuda quem é Jesus e o que ele fez. João 1 afirma que o Verbo era Deus e se fez carne: plenamente divino e plenamente humano.\n\nOs primeiros séculos debateram como dizer isso. Niceia (325) afirmou a divindade do Filho. Calcedônia (451) confessou uma só pessoa em duas naturezas, sem confusão nem separação.",
+6:"O Espírito Santo é apresentado na Escritura como pessoa: ensina, consola, intercede e pode ser entristecido.\n\nEle atua na criação, inspira os profetas, capacita a igreja em Pentecostes, transforma o caráter (Gálatas 5:22-23) e distribui dons para servir aos outros (1 Coríntios 12).\n\nAs igrejas divergem sobre a continuidade de alguns dons.",
+7:"Escatologia trata das últimas coisas. Os cristãos em geral confessam a volta de Cristo, a ressurreição, o juízo e a nova criação.\n\nDivergem sobre o milênio de Apocalipse 20. O pré-milenismo espera Cristo antes dele; o pós-milenismo, depois; o amilenismo o entende como o tempo presente, em linguagem simbólica.\n\nO foco bíblico é a esperança e a fidelidade, não calcular datas.",
+8:"Justificar é declarar justo. Em Romanos, Paulo mostra que todos pecaram e que Deus justifica gratuitamente, pela fé em Cristo (3:23-28). Abraão é o exemplo (capítulo 4), e o resultado é paz com Deus (5:1).\n\nProtestantes, católicos e estudiosos recentes debatem a relação entre declarar e transformar, e o sentido de obras da lei."
+};
+// Para trocar de professor, mude só o nome abaixo
+const PROFESSOR = "Augustus Nicodemus";
+// Assunto de cada aula nas buscas do YouTube
+const TOPICS = {1:"hermenêutica bíblica",2:"doutrina da graça",3:"parábolas de Jesus",4:"história de Israel na Bíblia",5:"cristologia quem é Jesus",6:"doutrina do Espírito Santo",7:"escatologia bíblica",8:"justificação pela fé em Romanos"};
+const youtube = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+function searchButton(label, query, cls){
+  const a = el("a",label,cls);
+  a.href = youtube(query); a.target = "_blank"; a.rel = "noopener";
+  return a;
+}
+
+function formats(l){
+  const text = CONTENT[l.id], topic = TOPICS[l.id];
+  const box = el("div"), tabs = el("div","","format"), panel = el("div","","panel");
+  const options = [["texto","📖 Aula escrita"],["video","▶️ Vídeo-aula"]];
+  const buttons = options.map(([key,label]) => {
+    const t = el("button",label);
+    t.type = "button";
+    t.onclick = () => { state.format[l.id] = key; save(); paint(); };
+    tabs.append(t);
+    return t;
+  });
+  function paint(){
+    const key = state.format[l.id] === "video" ? "video" : "texto";
+    buttons.forEach((t,i) => t.setAttribute("aria-pressed", String(options[i][0] === key)));
+    if(key === "texto"){
+      panel.replaceChildren(...text.split("\n\n").map(part => el("p",part)));
+    } else {
+      const row = el("div","","row");
+      const playlists = searchButton("📚 Ver playlist completa no YouTube", `${PROFESSOR} ${topic}`, "yt");
+      playlists.href += "&sp=EgIQAw%3D%3D"; // filtro do YouTube: só playlists
+      row.append(searchButton(`▶️ Assistir aula de ${PROFESSOR}`, `${PROFESSOR} ${topic} aula`, "yt primary"), playlists);
+      panel.replaceChildren(el("p","As buscas abrem no YouTube. Confira o canal antes de assistir.","soft"), row);
+    }
+  }
+  paint();
+  box.append(tabs,panel);
+  return box;
+}
+
+// Aulas: os cartões são criados uma vez e depois só filtrados
+let level = "Todos";
+const cards = LESSONS.map(l => {
+  const c = el("article","","card"), row = el("div","","row"), btn = el("button","","done-btn");
+  const note = el("textarea");
+  note.placeholder = "O que você aprendeu?";
+  note.value = state.notes[l.id] || "";
+  note.setAttribute("aria-label","Anotações: " + l.title);
+  note.oninput = () => { state.notes[l.id] = note.value; save(); };
+  const paint = () => {
+    const d = !!state.done[l.id];
+    c.classList.toggle("done",d); btn.classList.toggle("on",d);
+    btn.textContent = d ? "✓ Concluída" : "Marcar como concluída";
+    btn.setAttribute("aria-pressed",d);
+  };
+  btn.onclick = () => { state.done[l.id] = !state.done[l.id]; save(); paint(); };
+  paint();
+  row.append(btn);
+  const sum = el("p",l.summary); sum.style.whiteSpace = "pre-line";
+  c.append(el("h3",l.title), el("p",l.theme+", nível "+l.level.toLowerCase(),"meta"), verseLink(l.verse), sum, formats(l), row, note);
+  $("lessons").append(c);
+  return {c,l};
+});
+const empty = el("p","Nenhuma aula encontrada. Tente outra palavra ou escolha o nível Todos.","card");
+$("lessons").append(empty);
+function filter(){
+  const q = norm($("search").value.trim());
+  let n = 0;
+  cards.forEach(({c,l}) => {
+    const ok = (level==="Todos" || l.level===level) && norm([l.title,l.theme,l.summary,l.verse].join(" ")).includes(q);
+    c.hidden = !ok; if(ok) n++;
+  });
+  empty.hidden = n > 0;
+  const term = $("search").value.trim();
+  $("web").hidden = !term;
+  $("websearch").textContent = `🔎 Buscar aulas sobre '${term}' no YouTube`;
+  $("websearch").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(term + " aula teologia");
+}
+["Todos","Iniciante","Intermediário","Aprofundamento"].forEach(name => {
+  const b = el("button",name);
+  b.setAttribute("aria-pressed", name===level);
+  b.onclick = () => {
+    level = name;
+    [...$("levels").children].forEach(x => x.setAttribute("aria-pressed", x===b));
+    filter();
+  };
+  $("levels").append(b);
+});
+$("search").oninput = filter;
+filter();
+
+// Bíblia
+const CACHE = "btl-caps-v1", MAX_CACHE = 30;
+let request = 0;
+
+function getCache(){
+  try { const c = JSON.parse(localStorage.getItem(CACHE)); return Array.isArray(c) ? c : []; }
+  catch(e) { return []; }
+}
+// Mantém os capítulos mais recentes; se faltar espaço, descarta os mais antigos
+function putCache(key, verses, source){
+  const list = [[key,verses,source], ...getCache().filter(x => x[0] !== key)].slice(0,MAX_CACHE);
+  while(list.length){
+    try { localStorage.setItem(CACHE, JSON.stringify(list)); return; }
+    catch(e) { list.pop(); }
+  }
+}
+
+function show(title, verses){
+  $("text").replaceChildren(el("h2",title), ...verses.map(([n,v]) => {
+    const p = el("p"); p.append(el("sup",String(n)), v); return p;
+  }));
+  $("text").style.fontSize = state.font + "px";
+}
+function showPassage(i){
+  const [name,start,verses] = PASSAGES[i];
+  show(name, verses.map((v,k) => [start+k, v]));
+  const m = name.match(/^(.+) (\d+)/);
+  state.book = bookIndex(m[1]); state.chapter = +m[2];
+  fillChapters();
+  setCurrent(state.book, state.chapter);
+  $("credit").textContent = "Trecho salvo no app, baseado em Almeida antiga, com grafia atualizada. Confira com uma edição impressa.";
+}
+function showOnline(title, verses, source){
+  show(title, verses);
+  if(source === "local"){
+    $("credit").textContent = "Texto do arquivo local em biblia-json.";
+    return;
+  }
+  if(source === "almeida"){
+    $("credit").textContent = "João Ferreira de Almeida. Fonte: bible-api.com.";
+    return;
+  }
+  const link = el("a","CC BY 3.0 BR");
+  link.href = "https://creativecommons.org/licenses/by/3.0/br/";
+  link.target = "_blank"; link.rel = "noopener";
+  $("credit").replaceChildren("Bíblia Livre (BLIVRE), © Diego Santos, Mario Sérgio e Marco Teles, licença ", link, ". Fonte: bible.helloao.org.");
+}
+
+function parseChapter(data){
+  return data.chapter.content.filter(x => x.type === "verse").map(x => [x.number,
+    x.content.map(part => typeof part === "string" ? part : part.text || "")
+      .join(" ").replace(/\s+/g," ").replace(/ ([,.;:!?])/g,"$1").trim()
+  ]).filter(v => v[1]);
+}
+
+// Limite de 8 s sem AbortSignal, que causa DataCloneError em algumas pré-visualizações
+async function getJSON(url){
+  let timer;
+  const limit = new Promise((_,reject) => timer = setTimeout(() => reject(new Error("tempo esgotado")), 8000));
+  const load = (async () => {
+    const res = await fetch(url);
+    if(!res.ok) throw new Error(("HTTP " + res.status + " " + res.statusText).trim());
+    return res.json();
+  })();
+  try {
+    return await Promise.race([load, limit]);
+  } catch(e) {
+    if(e.name === "Error") throw e;
+    throw new Error(e.name + ": " + e.message);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function parseLocal(data){
+  if(data.chapter && data.chapter.content) return parseChapter(data);
+  return (Array.isArray(data) ? data : data.verses).map((v,i) =>
+    typeof v === "string" ? [i+1, v] : [v.verse || v.number || i+1, v.text]
+  ).filter(v => v[1]);
+}
+
+async function fetchChapter(name, code, chapter, single){
+  const errors = [];
+  try {
+    const data = await getJSON(`./biblia-json/${code}/${chapter}.json`);
+    const verses = parseLocal(data);
+    if(!verses.length) throw new Error("capítulo vazio");
+    return {verses, source: data.translation && data.translation.id === "por_blj" ? "blj" : "local"};
+  } catch(e) {
+    errors.push("arquivo local: " + e.message);
+  }
+  const hit = getCache().find(x => x[0] === code + "." + chapter);
+  if(hit) return {verses:hit[1], source:hit[2] || "blj"};
+  const sources = [
+    ["bible-api.com", "almeida",
+      `https://bible-api.com/${encodeURIComponent(name + " " + chapter)}?translation=almeida` + (single ? "&single_chapter_book_matching=indifferent" : ""),
+      data => data.verses.map(v => [v.verse, v.text.replace(/\s+/g," ").trim()])],
+    ["bible.helloao.org", "blj",
+      `https://bible.helloao.org/api/por_blj/${code}/${chapter}.json`,
+      parseChapter]
+  ];
+  for(const [host, source, url, parse] of sources){
+    try {
+      const data = await getJSON(url);
+      let verses;
+      verses = parse(data);
+      if(!verses.length) throw new Error("capítulo vazio");
+      return {verses, source};
+    } catch(e) {
+      errors.push(host + ": " + e.message);
+    }
+  }
+  throw errors;
+}
+
+let current = {book:42, chapter:1};
+function setCurrent(book, chapter){
+  current = {book, chapter};
+  $("prev").disabled = book === 0 && chapter === 1;
+  $("next").disabled = book === BOOKS.length-1 && chapter === +BOOKS[book][2];
+}
+function step(d){
+  let {book, chapter} = current;
+  chapter += d;
+  if(chapter < 1){ book--; chapter = +BOOKS[book][2]; }
+  else if(chapter > +BOOKS[book][2]){ book++; chapter = 1; }
+  openChapter(book, chapter);
+  scrollTo(0,0);
+}
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+
+function fillChapters(){
+  state.chapter = intIn(state.chapter,1,+BOOKS[state.book][2],1);
+  $("chapter").replaceChildren(...Array.from({length:+BOOKS[state.book][2]}, (_,i) => new Option(i+1,i+1)));
+  $("book").value = state.book;
+  $("chapter").value = state.chapter;
+}
+
+async function openChapter(book, chapter){
+  const id = ++request;
+  Object.assign(state, {book, chapter, mode:"online"}); save();
+  fillChapters();
+  setCurrent(book, chapter);
+  $("passage").value = "";
+  const [name,code,total] = BOOKS[book], title = name + " " + chapter, key = code + "." + chapter;
+  $("status").replaceChildren();
+
+  $("text").replaceChildren();
+  $("credit").textContent = "";
+  $("status").replaceChildren(el("p",`Carregando ${title}…`,"card"));
+  try {
+    const {verses, source} = await fetchChapter(name, code, chapter, total === "1");
+    if(source !== "local") putCache(key, verses, source);
+    if(id !== request) return;
+    $("status").replaceChildren();
+    showOnline(title, verses, source);
+  } catch(errors) {
+    if(id !== request) return;
+    failed(title, book, chapter, [].concat(errors.message || errors));
+  }
+}
+
+function failed(title, book, chapter, errors){
+  let local = PASSAGES.findIndex(([name]) => {
+    const m = name.match(/^(.+) (\d+)/);
+    return bookIndex(m[1]) === book && +m[2] === chapter;
+  });
+  const same = local >= 0;
+  if(!same) local = state.passage;
+  const why = navigator.onLine === false ? "Você está sem conexão." : "Nenhuma fonte respondeu.";
+  const card = el("div","","card"), row = el("div","","row"), retry = el("button","Tentar novamente");
+  const link = el("a","Abrir na BibleGateway","yt");
+  retry.onclick = () => openChapter(book, chapter);
+  link.href = "https://www.biblegateway.com/passage/?version=ARC&search=" + encodeURIComponent(title);
+  link.target = "_blank"; link.rel = "noopener";
+  row.append(retry, link);
+  card.append(el("p", `Não foi possível carregar ${title}. ${why} Abaixo está ${same ? "o trecho deste capítulo" : "outro trecho"} salvo no app: ${PASSAGES[local][0]}.`), el("p", `Erro do fetch, página aberta via ${location.protocol} ${errors.join("; ")}`, "meta"), row);
+  $("status").replaceChildren(card);
+  showPassage(local);
+  Object.assign(state, {book, chapter}); save();
+  fillChapters();
+  setCurrent(book, chapter);
+}
+
+BOOKS.forEach((b,i) => $("book").add(new Option(b[0],i)));
+$("passage").add(new Option("Escolha um trecho",""));
+$("passage").options[0].disabled = true;
+PASSAGES.forEach((p,i) => $("passage").add(new Option(p[0],i)));
+$("book").onchange = e => openChapter(+e.target.value, 1);
+$("chapter").onchange = e => openChapter(state.book, +e.target.value);
+$("passage").onchange = e => {
+  request++;
+  state.passage = +e.target.value; state.mode = "local"; save();
+  $("status").replaceChildren();
+  showPassage(state.passage);
+};
+function zoom(d){
+  state.font = Math.min(30, Math.max(14, state.font+d)); save();
+  $("text").style.fontSize = state.font + "px";
+}
+$("minus").onclick = () => zoom(-2);
+$("plus").onclick = () => zoom(2);
+if(state.mode === "online") openChapter(state.book, state.chapter);
+else { fillChapters(); $("passage").value = state.passage; showPassage(state.passage); }
+
+// Progresso
+function progress(){
+  const n = LESSONS.filter(l => state.done[l.id]).length;
+  $("count").textContent = `${n} de ${LESSONS.length} aulas concluídas (${Math.round(n/LESSONS.length*100)}%)`;
+  $("bar").value = n;
+  const list = LESSONS.filter(l => (state.notes[l.id]||"").trim()).map(l => {
+    const c = el("article","","card");
+    c.append(el("h3",l.title), el("p",state.notes[l.id],"note"));
+    return c;
+  });
+  $("notes").replaceChildren(...(list.length ? list : [el("p","Você ainda não tem anotações. Escreva a primeira em uma aula na aba Estudar.","card")]));
+}
+
+// Abas e tema
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => {
+    x.removeAttribute("aria-current");
+    $(x.dataset.tab).hidden = x !== b;
+  });
+  b.setAttribute("aria-current","page");
+  if(b.dataset.tab==="progresso") progress();
+  scrollTo(0,0);
+});
+function theme(){
+  document.documentElement.dataset.theme = state.theme;
+  $("theme").textContent = state.theme==="dark" ? "☀️ Claro" : "🌙 Escuro";
+}
+$("theme").onclick = () => { state.theme = state.theme==="dark"?"light":"dark"; save(); theme(); };
+theme();
+</script>
+</body>
+</html>
